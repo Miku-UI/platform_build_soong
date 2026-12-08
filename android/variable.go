@@ -336,21 +336,30 @@ type ProductVariables struct {
 	HWASanIncludePaths []string `json:",omitempty"`
 	HWASanExcludePaths []string `json:",omitempty"`
 
-	VendorPath            *string `json:",omitempty"`
-	VendorDlkmPath        *string `json:",omitempty"`
-	BuildingVendorImage   *bool   `json:",omitempty"`
-	OdmPath               *string `json:",omitempty"`
-	BuildingOdmImage      *bool   `json:",omitempty"`
-	OdmDlkmPath           *string `json:",omitempty"`
-	ProductPath           *string `json:",omitempty"`
-	BuildingProductImage  *bool   `json:",omitempty"`
-	SystemExtPath         *string `json:",omitempty"`
-	SystemDlkmPath        *string `json:",omitempty"`
-	OemPath               *string `json:",omitempty"`
-	UserdataPath          *string `json:",omitempty"`
-	BuildingUserdataImage *bool   `json:",omitempty"`
-	RecoveryPath          *string `json:",omitempty"`
-	BuildingRecoveryImage *bool   `json:",omitempty"`
+	VendorPath                               *string  `json:",omitempty"`
+	VendorDlkmPath                           *string  `json:",omitempty"`
+	BuildingVendorImage                      *bool    `json:",omitempty"`
+	BoardPrebuiltVendorImage                 *bool    `json:",omitempty"`
+	OdmPath                                  *string  `json:",omitempty"`
+	BuildingOdmImage                         *bool    `json:",omitempty"`
+	OdmDlkmPath                              *string  `json:",omitempty"`
+	ProductPath                              *string  `json:",omitempty"`
+	BuildingProductImage                     *bool    `json:",omitempty"`
+	SystemExtPath                            *string  `json:",omitempty"`
+	SystemDlkmPath                           *string  `json:",omitempty"`
+	OemPath                                  *string  `json:",omitempty"`
+	UserdataPath                             *string  `json:",omitempty"`
+	BuildingUserdataImage                    *bool    `json:",omitempty"`
+	RecoveryPath                             *string  `json:",omitempty"`
+	BuildingRecoveryImage                    *bool    `json:",omitempty"`
+	OtaRecoveryRamdiskPath                   *string  `json:",omitempty"`
+	OtaRecoveryDlkmPath                      *string  `json:",omitempty"`
+	BuildingOtaRecoveryImage                 *bool    `json:",omitempty"`
+	OtaRecoveryKernelModules                 []string `json:",omitempty"`
+	BoardOtaRecoveryKernelCmdline            []string `json:",omitempty"`
+	BoardOtaRecoveryFirmwareList             []string `json:",omitempty"`
+	BoardOtaRecoveryExtraFirmware            []string `json:",omitempty"`
+	BoardOtaRecoveryRamdiskKernelLoadModules []string `json:",omitempty"`
 
 	ClangTidy  *bool   `json:",omitempty"`
 	TidyChecks *string `json:",omitempty"`
@@ -412,7 +421,9 @@ type ProductVariables struct {
 	CompressedApex               *bool `json:",omitempty"`
 	Aml_abis                     *bool `json:",omitempty"`
 
-	DefaultApexPayloadType               *string `json:",omitempty"`
+	DefaultApexPayloadType *string `json:",omitempty"`
+	ForceApexPayloadType   *string `json:",omitempty"`
+
 	DefaultApexPayloadErofsCompressor    *string `json:",omitempty"`
 	DefaultApexPayloadErofsCompressHints *string `json:",omitempty"`
 	DefaultApexPayloadErofsPclusterSize  int64   `json:",omitempty"`
@@ -450,7 +461,9 @@ type ProductVariables struct {
 	BoardKernelBinaries                []string `json:",omitempty"`
 	BoardKernelModuleInterfaceVersions []string `json:",omitempty"`
 
-	BoardMoveRecoveryResourcesToVendorBoot *bool `json:",omitempty"`
+	BoardMoveRecoveryResourcesToVendorBoot  *bool  `json:",omitempty"`
+	BoardIncludeRecoveryRamdiskInVendorBoot *bool  `json:",omitempty"`
+	RecoveryUiScreenWidth                   *int64 `json:",omitempty"`
 
 	PrebuiltHiddenApiDir *string `json:",omitempty"`
 
@@ -508,6 +521,19 @@ type ProductVariables struct {
 
 	BuildFromSourceStub *bool `json:",omitempty"`
 
+	// Set from PRODUCT_DROIDSTUBS_FROM_SOURCE_STUB. If enabled, forces droidstub
+	// stubs to depend directly on [android/soong/java.StubKindFromSource] stubs rather than the default
+	// stubs that redirect to either [android/soong/java.StubKindFromSource] or [android/soong/java.StubKindFromText] depending on
+	// BuildFromSourceStub.
+	//
+	// Using from-source stubs for droidstubs may be necessary in SDK snapshot
+	// builds to create stubs that include APIs inherited into implementation
+	// classes.
+	//
+	// This flag assumes we always build from source. Prebuilt java imports do not
+	// contain the [android/soong/java.StubKindFromSource] stubs that this will create dependencies on.
+	DroidstubsFromSourceStub *bool `json:",omitempty"`
+
 	BuildIgnoreApexContributionContents *bool `json:",omitempty"`
 
 	HiddenapiExportableStubs *bool `json:",omitempty"`
@@ -542,6 +568,8 @@ type ProductVariables struct {
 
 	AdbKeys *string `json:",omitempty"`
 
+	MicrodroidVendorImageModule *string `json:",omitempty"`
+
 	DeviceMatrixFile       []string `json:",omitempty"`
 	ProductManifestFiles   []string `json:",omitempty"`
 	SystemManifestFile     []string `json:",omitempty"`
@@ -565,6 +593,14 @@ type ProductVariables struct {
 	BuildOTAPackage *bool `json:",omitempty"`
 
 	RestrictsAshmemUsage bool `json:",omitempty"`
+
+	UseBuildTimeDexopt             *bool   `json:",omitempty"`
+	ProductSystemPrebuiltModule    *string `json:",omitempty"`
+	ProductSystemExtPrebuiltModule *string `json:",omitempty"`
+	ProductDex2oatPrebuiltModule   *string `json:",omitempty"`
+
+	InternalBootconfig     []string `json:",omitempty"`
+	InternalBootconfigFile *string  `json:",omitempty"`
 }
 
 type CompatibilityTestcaseJSON struct {
@@ -580,6 +616,7 @@ type PartitionQualifiedVariablesType struct {
 	BoardErofsPclusterSize      string `json:",omitempty"`
 	BoardErofsBlockSize         string `json:",omitempty"`
 	BoardErofsEnableDedupe      string `json:",omitempty"`
+	BoardErofsEnableFragments   string `json:",omitempty"`
 	BoardExtfsInodeCount        string `json:",omitempty"`
 	BoardExtfsRsvPct            string `json:",omitempty"`
 	BoardF2fsSloadCompressFlags string `json:",omitempty"`
@@ -594,6 +631,7 @@ type PartitionQualifiedVariablesType struct {
 
 	BoardAvbAddHashtreeFooterArgs string `json:",omitempty"`
 	BoardAvbKeyPath               string `json:",omitempty"`
+	BoardAvbOtaRecoveryKeyPath    string `json:",omitempty"`
 	BoardAvbAlgorithm             string `json:",omitempty"`
 	BoardAvbRollbackIndex         string `json:",omitempty"`
 	BoardAvbRollbackIndexLocation string `json:",omitempty"`
@@ -627,9 +665,10 @@ type ProductPackagesVariables struct {
 type PartitionVariables struct {
 	ProductDirectory            string `json:",omitempty"`
 	PartitionQualifiedVariables map[string]PartitionQualifiedVariablesType
-	TargetUserimagesUseExt2     bool `json:",omitempty"`
-	TargetUserimagesUseExt3     bool `json:",omitempty"`
-	TargetUserimagesUseExt4     bool `json:",omitempty"`
+	TargetUserimagesUseExt2     bool     `json:",omitempty"`
+	ProductStageDeviceFiles     []string `json:",omitempty"`
+	TargetUserimagesUseExt3     bool     `json:",omitempty"`
+	TargetUserimagesUseExt4     bool     `json:",omitempty"`
 
 	TargetUserimagesSparseExtDisabled   bool `json:",omitempty"`
 	TargetUserimagesSparseErofsDisabled bool `json:",omitempty"`
@@ -642,6 +681,7 @@ type PartitionVariables struct {
 	BoardErofsShareDupBlocks       string `json:",omitempty"`
 	BoardErofsUseLegacyCompression string `json:",omitempty"`
 	BoardErofsEnableDedupe         string `json:",omitempty"`
+	BoardErofsEnableFragments      string `json:",omitempty"`
 	BoardExt4ShareDupBlocks        string `json:",omitempty"`
 	BoardFlashLogicalBlockSize     string `json:",omitempty"`
 	BoardFlashEraseBlockSize       string `json:",omitempty"`
@@ -673,8 +713,6 @@ type PartitionVariables struct {
 	InitBootSecurityPatch             string   `json:",omitempty"`
 	BoardIncludeDtbInBootimg          bool     `json:",omitempty"`
 	InternalKernelCmdline             []string `json:",omitempty"`
-	InternalBootconfig                []string `json:",omitempty"`
-	InternalBootconfigFile            string   `json:",omitempty"`
 	BoardPrebuiltBootImage            string   `json:",omitempty"`
 	BoardKernelPath16k                string   `json:",omitempty"`
 	BoardPrebuiltDtboImage            string   `json:",omitempty"`
@@ -683,6 +721,7 @@ type PartitionVariables struct {
 	Board16kOtaUseIncremental         bool     `json:",omitempty"`
 	Board16kOtaMoveVendor             bool     `json:",omitempty"`
 	BoardPrebuiltDtbDir               string   `json:",omitempty"`
+	BoardPrebuiltDtbZip               string   `json:",omitempty"`
 	BoardKernelModules16K             []string `json:",omitempty"`
 	BoardKernelModulesLoad16K         []string `json:",omitempty"`
 	BuildingDebugBootImage            bool     `json:",omitempty"`
@@ -704,35 +743,37 @@ type PartitionVariables struct {
 	BoardPvmfwEmbeddedAvbkeyPrebuilt string `json:",omitempty"`
 
 	// Super image stuff
-	ProductUseDynamicPartitions       bool                                     `json:",omitempty"`
-	ProductRetrofitDynamicPartitions  bool                                     `json:",omitempty"`
-	ProductBuildSuperPartition        bool                                     `json:",omitempty"`
-	BuildingSuperEmptyImage           bool                                     `json:",omitempty"`
-	BoardSuperPartitionSize           string                                   `json:",omitempty"`
-	BoardSuperPartitionWarnLimit      string                                   `json:",omitempty"`
-	BoardSuperPartitionErrorLimit     string                                   `json:",omitempty"`
-	BoardSuperPartitionMetadataDevice string                                   `json:",omitempty"`
-	BoardSuperPartitionBlockDevices   []string                                 `json:",omitempty"`
-	BoardSuperPartitionGroups         map[string]BoardSuperPartitionGroupProps `json:",omitempty"`
-	ProductVirtualAbOta               bool                                     `json:",omitempty"`
-	ProductVirtualAbOtaRetrofit       bool                                     `json:",omitempty"`
-	ProductVirtualAbCompression       bool                                     `json:",omitempty"`
-	ProductVirtualAbCompressionMethod string                                   `json:",omitempty"`
-	ProductVirtualAbCompressionFactor string                                   `json:",omitempty"`
-	ProductVirtualAbCowVersion        string                                   `json:",omitempty"`
-	AbOtaUpdater                      bool                                     `json:",omitempty"`
-	AbOtaPartitions                   []string                                 `json:",omitempty"`
-	AbOtaKeys                         []string                                 `json:",omitempty"`
-	AbOtaPostInstallConfig            []string                                 `json:",omitempty"`
-	BoardSuperImageInUpdatePackage    bool                                     `json:",omitempty"`
+	ProductUseDynamicPartitions         bool                                     `json:",omitempty"`
+	ProductRetrofitDynamicPartitions    bool                                     `json:",omitempty"`
+	ProductBuildSuperPartition          bool                                     `json:",omitempty"`
+	BuildingSuperEmptyImage             bool                                     `json:",omitempty"`
+	BoardSuperPartitionSize             string                                   `json:",omitempty"`
+	BoardSuperPartitionWarnLimit        string                                   `json:",omitempty"`
+	BoardSuperPartitionErrorLimit       string                                   `json:",omitempty"`
+	BoardSuperPartitionMetadataDevice   string                                   `json:",omitempty"`
+	BoardSuperPartitionBlockDevices     []string                                 `json:",omitempty"`
+	BoardSuperPartitionBlockDeviceSizes []string                                 `json:",omitempty"`
+	BoardSuperPartitionGroups           map[string]BoardSuperPartitionGroupProps `json:",omitempty"`
+	ProductVirtualAbOta                 bool                                     `json:",omitempty"`
+	ProductVirtualAbOtaRetrofit         bool                                     `json:",omitempty"`
+	ProductVirtualAbCompression         bool                                     `json:",omitempty"`
+	ProductVirtualAbCompressionMethod   string                                   `json:",omitempty"`
+	ProductVirtualAbCompressionFactor   string                                   `json:",omitempty"`
+	ProductVirtualAbCowVersion          string                                   `json:",omitempty"`
+	AbOtaUpdater                        bool                                     `json:",omitempty"`
+	AbOtaPartitions                     []string                                 `json:",omitempty"`
+	AbOtaKeys                           []string                                 `json:",omitempty"`
+	AbOtaPostInstallConfig              []string                                 `json:",omitempty"`
+	BoardSuperImageInUpdatePackage      bool                                     `json:",omitempty"`
 
 	// Avb (android verified boot) stuff
-	BoardAvbEnable          bool                                `json:",omitempty"`
-	BoardAvbAlgorithm       string                              `json:",omitempty"`
-	BoardAvbKeyPath         string                              `json:",omitempty"`
-	BoardAvbRollbackIndex   string                              `json:",omitempty"`
-	BuildingVbmetaImage     bool                                `json:",omitempty"`
-	ChainedVbmetaPartitions map[string]ChainedAvbPartitionProps `json:",omitempty"`
+	BoardAvbEnable             bool                                `json:",omitempty"`
+	BoardAvbAlgorithm          string                              `json:",omitempty"`
+	BoardAvbKeyPath            string                              `json:",omitempty"`
+	BoardAvbOtaRecoveryKeyPath string                              `json:",omitempty"`
+	BoardAvbRollbackIndex      string                              `json:",omitempty"`
+	BuildingVbmetaImage        bool                                `json:",omitempty"`
+	ChainedVbmetaPartitions    map[string]ChainedAvbPartitionProps `json:",omitempty"`
 
 	ProductPackagesSet      map[string]ProductPackagesVariables `json:",omitempty"`
 	VendorLinkerConfigSrcs  []string                            `json:",omitempty"`
@@ -776,12 +817,13 @@ type PartitionVariables struct {
 	OdmKernelModules                                   []string `json:",omitempty"`
 	OdmKernelBlocklistFile                             string   `json:",omitempty"`
 
-	VendorRamdiskKernelModules       []string `json:",omitempty"`
-	VendorRamdiskKernelBlocklistFile string   `json:",omitempty"`
-	VendorRamdiskKernelLoadModules   []string `json:",omitempty"`
-	VendorRamdiskKernelOptionsFile   string   `json:",omitempty"`
-	DoNotStripVendorRamdiskModules   bool     `json:",omitempty"`
-	DoNotStripVendorModules          bool     `json:",omitempty"`
+	VendorRamdiskKernelModules             []string `json:",omitempty"`
+	VendorRamdiskKernelBlocklistFile       string   `json:",omitempty"`
+	VendorRamdiskKernelLoadModules         []string `json:",omitempty"`
+	VendorRamdiskRecoveryKernelModulesLoad []string `json:",omitempty"`
+	VendorRamdiskKernelOptionsFile         string   `json:",omitempty"`
+	DoNotStripVendorRamdiskModules         bool     `json:",omitempty"`
+	DoNotStripVendorModules                bool     `json:",omitempty"`
 
 	VendorKernelRamdiskKernelModules              []string `json:",omitempty"`
 	VendorKernelRamdiskKernelModulesBlocklistFile string   `json:",omitempty"`
@@ -827,6 +869,27 @@ type PartitionVariables struct {
 
 	AllDistGoalOutputPairs []string `json:",omitempty"`
 	AllDistSrcDstPairs     []string `json:",omitempty"`
+
+	AdditionalUpdatePackageFiles []string `json:",omitempty"`
+	BoardBootconfig              []string `json:",omitempty"`
+
+	PackDesktopFilesystemImages      bool   `json:",omitempty"`
+	ProductBuildDesktopRecoveryImage bool   `json:",omitempty"`
+	ProductBuildRecoveryMedia        bool   `json:",omitempty"`
+	AndroidDesktopMigrationImage     bool   `json:",omitempty"`
+	BoardAvbDebugKeyPath             string `json:",omitempty"`
+
+	DesktopFirmwareModule                  string `json:",omitempty"`
+	DesktopFirmwareModuleRecoveryIntercept string `json:",omitempty"`
+
+	BoardUsesProvisionImage             bool     `json:",omitempty"`
+	ProvisionConsolePort                string   `json:",omitempty"`
+	ProvisionConsoleBaud                string   `json:",omitempty"`
+	BoardAvbProvisionKeyPath            string   `json:",omitempty"`
+	BoardAvbProvisionAlgorithm          string   `json:",omitempty"`
+	ProductProvisionProperties          []string `json:",omitempty"`
+	BoardMkbootimgArgs                  string   `json:",omitempty"`
+	BoardAvbVendorBootAddHashFooterArgs string   `json:",omitempty"`
 }
 
 func boolPtr(v bool) *bool {
@@ -903,6 +966,15 @@ func VariableMutator(mctx BottomUpMutatorContext) {
 	var module Module
 	var ok bool
 	if module, ok = mctx.Module().(Module); !ok {
+		return
+	}
+
+	if _, isDefaultsModule := mctx.Module().(Defaults); isDefaultsModule {
+		// Do not apply product variables to "defaults" modules directly.
+		// Product variables from a defaults module are merged into the
+		// target modules during the defaults-application phase. Thus, when
+		// this mutator runs on the final modules, the inherited product
+		// variables are already present.
 		return
 	}
 
