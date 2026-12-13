@@ -207,6 +207,14 @@ org\.chromium\.arc\..*
 com\.nvidia
 com\.nvidia\..*
 
+# MTK adds
+com\.mediatek
+com\.mediatek\..*
+mediatek
+mediatek\..*
+vendor\.mediatek
+vendor\.mediatek\..*
+
 # QC adds
 com.qualcomm.qti
 com.quicinc.tcmiface
